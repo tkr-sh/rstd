@@ -1,4 +1,8 @@
-# rstd — Rust's std, in Nix 🦀❄️
+<h1 style="text-align: center" align="center"><code>rstd</code></h1>
+
+<h2 align="center">
+Rust's <code>std</code>, in Nix 🦀❄️
+</h2>
 
 Rust's standard-library vocabulary in Nix: Nix's own camelCase style and plain data (lists, attrsets, strings), built for the `|>` pipe operator.
 
