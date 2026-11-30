@@ -11,7 +11,7 @@ let
             want = builtins.elemAt c 1;
         in
         if got == want then [ ] else [ "${n}: got ${rstd.core.show got}, want ${rstd.core.show want}" ];
-    failures = builtins.concatMap check names;
+    failures = builtins.concatMap check names ++ import ./api.nix rstd;
 in
 if failures == [ ] then
     "all ${toString (builtins.length names)} tests passed"

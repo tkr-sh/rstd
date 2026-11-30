@@ -8,6 +8,7 @@
 #   s.split_once(",")       ==   s |> splitOnce ","
 let
     self = {
+        api = import ./src/api.nix;
         core = import ./src/core.nix self;
         option = import ./src/option.nix self;
         result = import ./src/result.nix self;

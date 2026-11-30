@@ -1254,6 +1254,21 @@
         (3 |> absDiff 10)
         7
     ];
+    fromBool = [
+        (
+            [
+                true
+                false
+                true
+            ]
+            |> map fromBool
+        )
+        [
+            1
+            0
+            1
+        ]
+    ];
     gcdLcm = [
         [
             (gcd 12 18)

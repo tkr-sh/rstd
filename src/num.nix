@@ -124,6 +124,7 @@ in
             ilog
             fromStrRadix
             ;
+        fromBool = b: if b then 1 else 0;
         lcm = a: b: if a == 0 || b == 0 then 0 else abs (a / (gcd a b) * b);
         ilog2 = ilog 2;
         ilog10 = ilog 10;
