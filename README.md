@@ -53,9 +53,9 @@ Every function lives in a module, and the prelude flattens them all:
 There are two ways to get the prelude:
 
 - **`rstd.run ./day01.nix`** (recommended). It uses `scopedImport`, so the file sees every name directly.
-- **`with rstd.prelude; ...`** works too. Nix's `with` can't shadow built-ins, though, so `map` stays `builtins.map` there. That's fine for lists; for Options, use `Option.map`. The `*` composition hook below is a built-in operator, so it also needs a lexical binding — add one line:
+- **`with rstd.prelude; ...`** works too. Nix's `with` can't shadow built-ins, though, so `map` stays `builtins.map` there. That's fine for lists; for Options, use `Option.map`. The operator hooks below (`*` and unary `-`) are built-in operators, so they also need lexical bindings — add one line:
   ```nix
-  let inherit (rstd.prelude) __mul; in
+  let inherit (rstd.prelude) __mul __sub; in
   with rstd.prelude;
   ...
   ```
@@ -107,6 +107,8 @@ Every method takes its receiver as the **last** argument, so pipes read like Rus
 For strings, use Nix itself: `"${toString x} items"` and `toString`.
 
 Functions also compose with `*`, using Nix's hidden `__mul` hook: `(parseInt * unwrap) "42"` is `unwrap (parseInt "42")`, and it chains left-to-right: `(parseInt * unwrap * (x: x + 1)) "41"`. So `map (parseInt * unwrap)` works. Numeric `*` is unchanged; mixing a function with a non-function panics. This needs `__mul` in lexical scope, so use `run`, or the `let inherit (rstd.prelude) __mul; in` line shown above when using `with`.
+
+Unary `-` unwraps through the hidden `__sub` hook: `(-parseInt) "42"` is `unwrap (parseInt "42")`, and it works in a pipe (`"42" |> (-parseInt)`) or alongside `*` (`((-parseInt) * (x: x + 1)) "41"`). Keep the parentheses: `-parseInt "42"` parses as `-(parseInt "42")`. Numeric `-` is unchanged; subtracting two functions, or mixing a function with a non-function, panics. Like `__mul`, this needs `__sub` in lexical scope.
 
 Names are **polymorphic** where Rust has the same name on several types. They dispatch on the receiver, like a trait: `len`, `isEmpty`, `get`, `contains`, `iter`, `map`, `filter`, `flatten`, `andThen`, `unwrap`, `unwrapOr`, `find`, `split`, `startsWith`, `rev`, `insert`, `remove`, `extend`, `retain`, `concat`, `join`, and `min`/`max`. On the wrong type you get:
 

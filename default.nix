@@ -370,6 +370,20 @@ let
                 else
                     B.mul a b;
 
+            # Hidden Nix operator hook: unary `-` unwraps a function's result.
+            # Nix desugars the unary operator (`-x`) to `__sub 0 x`, so only
+            # that shape triggers the hook; numeric subtraction is unchanged.
+            __sub =
+                a: b:
+                if B.isFunction b && !B.isFunction a && a == 0 then
+                    x: poly.unwrap (b x)
+                else if B.isFunction a && B.isFunction b then
+                    panic "cannot subtract two functions; unary `-` only unwraps a function"
+                else if B.isFunction a || B.isFunction b then
+                    panic "cannot subtract a function and a non-function"
+                else
+                    B.sub a b;
+
             # namespaces, for the `Type::function` style and for disambiguation
             Option = O;
             Result = R;

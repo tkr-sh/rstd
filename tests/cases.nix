@@ -1802,6 +1802,35 @@
         (4 * 2)
         8
     ];
+    # --- __sub operator hook: unary `-` unwraps ---
+    subUnwrap = [
+        ((-parseInt) "42")
+        42
+    ];
+    subUnwrapPipe = [
+        ("42" |> (-parseInt))
+        42
+    ];
+    subUnwrapCompose = [
+        (((-parseInt) * (x: x + 1)) "41")
+        42
+    ];
+    subNumbers = [
+        (4 - 2)
+        2
+    ];
+    subUnaryNumber = [
+        (-4)
+        (-4)
+    ];
+    subTwoFunctionsPanic = [
+        (builtins.tryEval ((x: x) - (y: y))).success
+        false
+    ];
+    subMixedPanic = [
+        (builtins.tryEval (5 - (x: x))).success
+        false
+    ];
     iterModuleFn = [
         [
             (

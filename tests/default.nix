@@ -13,13 +13,20 @@ let
         if got == want then [ ] else [ "${n}: got ${rstd.core.show got}, want ${rstd.core.show want}" ];
 
     # `with rstd.prelude;` cannot override built-ins, so document and guard the
-    # explicit `__mul` binding that restores `*` function composition.
+    # explicit `__mul` / `__sub` bindings that restore `*` composition and
+    # unary `-` unwrapping.
     withMulCompose =
         (let inherit (rstd.prelude) __mul; in
         with rstd.prelude;
         (((x: x + 1) * (x: x * 2)) 5)) == 12;
     withMulFailures = if withMulCompose then [ ] else [ "with-prelude: __mul composition failed" ];
-    failures = builtins.concatMap check names ++ withMulFailures ++ import ./api.nix rstd;
+    withSubUnwrap =
+        (let inherit (rstd.prelude) __sub; in
+        with rstd.prelude;
+        ((-parseInt) "42")) == 42;
+    withSubFailures = if withSubUnwrap then [ ] else [ "with-prelude: __sub unwrap failed" ];
+    failures =
+        builtins.concatMap check names ++ withMulFailures ++ withSubFailures ++ import ./api.nix rstd;
 in
 if failures == [ ] then
     "all ${toString (builtins.length names)} tests passed"

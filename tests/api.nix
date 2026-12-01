@@ -13,7 +13,7 @@ let
         result.success && result.value;
 
     directFunctions =
-        B.filter (name: name != "__mul" && isFunction rstd.prelude.${name}) (B.attrNames rstd.prelude)
+        B.filter (name: name != "__mul" && name != "__sub" && isFunction rstd.prelude.${name}) (B.attrNames rstd.prelude)
         ++ [
             "iter"
             "todo"
