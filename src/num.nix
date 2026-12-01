@@ -8,6 +8,7 @@ let
     inherit (self.result) Ok Err;
 
     abs = x: if x < 0 then 0 - x else x;
+    neg = x: 0 - x;
     # Rust `%` (sign follows the dividend). Nix has no `%` operator!
     rem = m: x: x - m * (x / m);
     remEuclid =
@@ -115,6 +116,7 @@ in
 
         inherit
             abs
+            neg
             rem
             remEuclid
             divEuclid
@@ -179,6 +181,7 @@ in
         trunc = x: if x < 0 then B.ceil x else B.floor x;
         sqrt = fsqrt;
         abs = x: if x < 0 then 0 - x else x;
+        neg = neg;
         powi = e: x: B.foldl' (acc: _: acc * x) 1.0 (B.genList (i: i) e);
         asInt = x: if x < 0 then B.ceil x else B.floor x;
         max = a: b: if b < a then a else b;

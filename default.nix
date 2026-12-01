@@ -284,6 +284,7 @@ let
         max = a: if B.isList a then V.max a else b: self.cmp.max a b;
 
         abs = x: if x < 0 then 0 - x else x;
+        neg = x: 0 - x;
     };
 
     # Flat prelude: everything you'd write without a `::`

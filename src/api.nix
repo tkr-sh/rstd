@@ -173,6 +173,7 @@ let
         min = "[ 3 1 2 ] |> min  # => Some 1";
         minBy = "[ 3 1 2 ] |> minBy compare  # => Some 1";
         minByKey = "[ 1 2 3 ] |> minByKey (x: -x)  # => Some 3";
+        neg = "5 |> neg  # => -5";
         nth = "[ 10 20 ] |> nth 1  # => Some 20";
         ok = "Ok 1 |> ok  # => Some 1";
         Ok = "Ok 1  # => { _type = \"Result\"; isOk = true; value = 1; }";
@@ -783,6 +784,9 @@ apply examples {
     minByKey =
         doc "iter" "minByKey : (a -> key) -> [a] -> Option a"
             "Return the element with the smallest computed key, or None for an empty list.";
+    neg =
+        doc "poly" "neg : number -> number"
+            "Negate an integer or float, applying unary minus.";
     nth =
         doc "poly" "nth : int -> [a] -> Option a; int -> string -> Option char"
             "Safely look up a list element or string byte; this is the list/string-only form of get.";

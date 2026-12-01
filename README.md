@@ -53,7 +53,12 @@ Every function lives in a module, and the prelude flattens them all:
 There are two ways to get the prelude:
 
 - **`rstd.run ./day01.nix`** (recommended). It uses `scopedImport`, so the file sees every name directly.
-- **`with rstd.prelude; ...`** works too. Nix's `with` can't shadow built-ins, though, so `map` stays `builtins.map` there. That's fine for lists; for Options, use `Option.map`.
+- **`with rstd.prelude; ...`** works too. Nix's `with` can't shadow built-ins, though, so `map` stays `builtins.map` there. That's fine for lists; for Options, use `Option.map`. The `*` composition hook below is a built-in operator, so it also needs a lexical binding — add one line:
+  ```nix
+  let inherit (rstd.prelude) __mul; in
+  with rstd.prelude;
+  ...
+  ```
 
 Modules stay reachable from the prelude (`str.find`, `iter.len`, `attrs.get`…) for when you want to be explicit. `iter` works both as the module and as the method: `iter.filterMap f xs` and `xs |> iter` are both valid.
 
@@ -82,6 +87,7 @@ Every method takes its receiver as the **last** argument, so pipes read like Rus
 | `v.iter().map(f).sum()` | `v \|> map f \|> sum` |
 | `s.split_once(", ")` | `s \|> splitOnce ", "` |
 | `x.pow(2)` | `x \|> pow 2` |
+| `-x` | `x \|> neg` |
 | `a.cmp(&b)` | `a \|> cmp b` |
 | `m.get(&k).copied().unwrap_or(0)` | `m \|> get k \|> unwrapOr 0` |
 | `*m.entry(k).or_insert(0) += 1` | `m \|> andModifyOrInsert k (n: n + 1) 1` |
@@ -100,7 +106,7 @@ Every method takes its receiver as the **last** argument, so pipes read like Rus
 
 For strings, use Nix itself: `"${toString x} items"` and `toString`.
 
-Functions also compose with `*`, using Nix's hidden `__mul` hook: `(parseInt * unwrap) "42"` is `unwrap (parseInt "42")`, and it chains left-to-right: `(parseInt * unwrap * (x: x + 1)) "41"`. So `map (parseInt * unwrap)` works. Numeric `*` is unchanged; mixing a function with a non-function panics.
+Functions also compose with `*`, using Nix's hidden `__mul` hook: `(parseInt * unwrap) "42"` is `unwrap (parseInt "42")`, and it chains left-to-right: `(parseInt * unwrap * (x: x + 1)) "41"`. So `map (parseInt * unwrap)` works. Numeric `*` is unchanged; mixing a function with a non-function panics. This needs `__mul` in lexical scope, so use `run`, or the `let inherit (rstd.prelude) __mul; in` line shown above when using `with`.
 
 Names are **polymorphic** where Rust has the same name on several types. They dispatch on the receiver, like a trait: `len`, `isEmpty`, `get`, `contains`, `iter`, `map`, `filter`, `flatten`, `andThen`, `unwrap`, `unwrapOr`, `find`, `split`, `startsWith`, `rev`, `insert`, `remove`, `extend`, `retain`, `concat`, `join`, and `min`/`max`. On the wrong type you get:
 
@@ -132,7 +138,7 @@ There's no HashSet type either. These functions treat lists as sets; each runs i
 - **Iterator / slice / Vec** (on lists): `map filter filterMap flatMap flatten enumerate zip unzip chain take skip takeWhile skipWhile mapWhile stepBy scan successors fold reduce sum product count min max minBy(Key) maxBy(Key) position rposition find findMap any all partition windows chunks chunksExact chunkBy split splitAt splitFirst splitLast first firstOpt last lastOpt get contains startsWith endsWith join concat repeat rev sort sortBy sortByKey dedup dedupByKey binarySearch isSorted rotateLeft rotateRight swap push insert remove extend retain truncate`, plus `set i x` for `v[i] = x`. There are also itertools-style `combinations`, `permutations`, `cartesianProduct` and `tupleWindows`.
 - **str**: `lines split splitWhitespace splitOnce rsplitOnce splitn splitTerminator trim trimStart trimEnd trimMatches stripPrefix stripSuffix find rfind contains startsWith endsWith replace replacen chars charIndices bytes matches matchIndices toUppercase toLowercase repeat len parseInt parseFloat parseBool`. Patterns are literal strings or char predicates (`split isAsciiDigit`), like Rust.
 - **char** (1-character strings): `isAsciiDigit isAlphabetic isAlphanumeric isWhitespace isUppercase isLowercase isAsciiPunctuation toDigit fromDigit asU32 fromU32`.
-- **int / float**: `abs pow rem remEuclid divEuclid absDiff signum isqrt ilog ilog2 ilog10 gcd lcm checkedDiv clamp bitand bitor bitxor shl shr countOnes trailingZeros fromBool fromStrRadix`, plus `int.MAX`, `int.MIN`, `float.sqrt`, `float.floor`, `float.round`.
+- **int / float**: `abs neg pow rem remEuclid divEuclid absDiff signum isqrt ilog ilog2 ilog10 gcd lcm checkedDiv clamp bitand bitor bitxor shl shr countOnes trailingZeros fromBool fromStrRadix`, plus `int.MAX`, `int.MIN`, `float.sqrt`, `float.floor`, `float.round`.
 - **regex** (regex-crate style): `capturesIter captures findIter isMatch replaceAll`, plus `re.find` and `re.split`.
 
 ## Nix-isms to know
