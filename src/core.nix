@@ -50,6 +50,7 @@ in
         id
         ;
 
+    not = b: !b;
     todo = panic "not yet implemented";
     unimplemented = panic "not implemented";
     unreachable = panic "internal error: entered unreachable code";

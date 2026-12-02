@@ -322,7 +322,6 @@ let
             "MAX"
             "MIN"
             "BITS"
-            "div"
         ]
         // B.removeAttrs self.cmp [
             "min"

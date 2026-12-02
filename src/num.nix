@@ -9,6 +9,10 @@ let
 
     abs = x: if x < 0 then 0 - x else x;
     neg = x: 0 - x;
+    add = y: x: x + y;
+    sub = y: x: x - y;
+    mul = y: x: x * y;
+    div = d: x: x / d;
     # Rust `%` (sign follows the dividend). Nix has no `%` operator!
     rem = m: x: x - m * (x / m);
     remEuclid =
@@ -117,6 +121,10 @@ in
         inherit
             abs
             neg
+            add
+            sub
+            mul
+            div
             rem
             remEuclid
             divEuclid
@@ -141,7 +149,6 @@ in
         isPositive = x: x > 0;
         isNegative = x: x < 0;
         absDiff = other: x: abs (x - other);
-        div = d: x: x / d;
         checkedDiv = d: x: if d == 0 then None else Some (x / d);
         checkedRem = d: x: if d == 0 then None else Some (rem d x);
         checkedSub = o: x: Some (x - o);
@@ -182,6 +189,12 @@ in
         sqrt = fsqrt;
         abs = x: if x < 0 then 0 - x else x;
         neg = neg;
+        inherit
+            add
+            sub
+            mul
+            div
+            ;
         powi = e: x: B.foldl' (acc: _: acc * x) 1.0 (B.genList (i: i) e);
         asInt = x: if x < 0 then B.ceil x else B.floor x;
         max = a: b: if b < a then a else b;

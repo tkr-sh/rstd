@@ -18,6 +18,10 @@ self: rec {
     # cmp::min(a, b) / cmp::max(a, b)
     min = a: b: if b < a then b else a;
     max = a: b: if b < a then a else b;
+    lt = other: x: x < other;
+    le = other: x: x <= other;
+    gt = other: x: x > other;
+    ge = other: x: x >= other;
     minByKey =
         f: a: b:
         if f b < f a then b else a;

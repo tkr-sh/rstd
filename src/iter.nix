@@ -485,6 +485,7 @@ rec {
     findMap = f: xs: firstOpt (filterMap f xs);
     forEach = f: xs: B.deepSeq (B.map f xs) null;
     eq = other: xs: xs == other;
+    ne = other: xs: xs != other;
 
     # --- set operations on lists (order of `xs` is preserved) -----------------
     # order-preserving dedup of ALL duplicates (itertools `unique`)

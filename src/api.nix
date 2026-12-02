@@ -12,6 +12,7 @@ let
     examples = {
         abs = "(-5) |> abs  # => 5";
         absDiff = "(10 - 3) |> absDiff 0  # => 7";
+        add = "5 |> add 3  # => 8";
         all = "[ true true ] |> all (x: x)  # => true";
         allUnique = "[ 1 2 1 ] |> allUnique  # => false";
         and = "Some 1 |> and (Some 2)  # => Some 2";
@@ -64,6 +65,7 @@ let
         dedup = "[ 1 1 2 1 ] |> dedup  # => [ 1 2 1 ]";
         dedupByKey = "[ 1 2 4 5 ] |> dedupByKey (x: rem 2 x)  # => [ 1 2 5 ]";
         difference = "[ 1 2 3 ] |> difference [ 2 ]  # => [ 1 3 ]";
+        div = "7 |> div 2  # => 3";
         divEuclid = "(-7) |> divEuclid 3  # => -3";
         endsWith = ''"abc" |> endsWith "bc"  # => true'';
         enumerate = "[ \"a\" \"b\" ] |> enumerate  # => [ [ 0 \"a\" ] [ 1 \"b\" ] ]";
@@ -97,8 +99,10 @@ let
         fst = "[ 1 2 ] |> fst  # => 1";
         fullMatch = ''"([a-z]+)-([0-9]+)" |> re.fullMatch "abc-12"  # => Some [ "abc" "12" ]'';
         gcd = "gcd 12 18  # => 6";
+        ge = "2 |> ge 2  # => true";
         get = "[ 10 20 ] |> get 1  # => Some 20";
         groupBy = "[ 1 2 3 4 ] |> groupBy (x: rem 2 x)  # => { \"0\" = [ 2 4 ]; \"1\" = [ 1 3 ]; }";
+        gt = "3 |> gt 2  # => true";
         ilog = "8 |> ilog 2  # => 3";
         ilog10 = "12345 |> ilog10  # => 4";
         ilog2 = "8 |> ilog2  # => 3";
@@ -156,8 +160,10 @@ let
         last = "[ 1 2 3 ] |> last  # => 3";
         lastOpt = "[ 1 2 3 ] |> lastOpt  # => Some 3";
         lcm = "lcm 4 6  # => 12";
+        le = "2 |> le 2  # => true";
         len = ''"héllo" |> len  # => 6 byte length'';
         lines = ''"a\nb\n" |> lines  # => [ "a" "b" ]'';
+        lt = "1 |> lt 2  # => true";
         map = "[ 1 2 ] |> map (x: x * 2)  # => [ 2 4 ]";
         mapErr = "Err \"bad\" |> mapErr (e: e + \"!\")  # => Err \"bad!\"";
         mapOr = "Some 2 |> mapOr 0 (x: x * 10)  # => 20";
@@ -173,7 +179,10 @@ let
         min = "[ 3 1 2 ] |> min  # => Some 1";
         minBy = "[ 3 1 2 ] |> minBy compare  # => Some 1";
         minByKey = "[ 1 2 3 ] |> minByKey (x: -x)  # => Some 3";
+        mul = "5 |> mul 3  # => 15";
+        ne = "1 |> ne 2  # => true";
         neg = "5 |> neg  # => -5";
+        not = "true |> not  # => false";
         nth = "[ 10 20 ] |> nth 1  # => Some 20";
         ok = "Ok 1 |> ok  # => Some 1";
         Ok = "Ok 1  # => { _type = \"Result\"; isOk = true; value = 1; }";
@@ -249,6 +258,7 @@ let
         stepBy = "[ 0 1 2 3 4 5 ] |> stepBy 2  # => [ 0 2 4 ]";
         stripPrefix = ''"abcd" |> stripPrefix "ab"  # => Some "cd"'';
         stripSuffix = ''"abcd" |> stripSuffix "cd"  # => Some "ab"'';
+        sub = "5 |> sub 3  # => 2";
         sublist = "[ 1 2 3 4 ] |> sublist 1 2  # => [ 2 3 ]";
         successors = "successors (Some 1) (x: if x < 4 then Some (x + 1) else None)  # => [ 1 2 3 ]";
         sum = "[ 1 2 3 ] |> sum  # => 6";
@@ -315,9 +325,6 @@ let
                 maxByKey = "cmp.maxByKey (x: x.a) { a = 1; } { a = 2; }  # => { a = 2; }";
                 minByKey = "cmp.minByKey (x: x.a) { a = 1; } { a = 2; }  # => { a = 1; }";
             };
-            int = {
-                div = "7 |> int.div 2  # => 3";
-            };
             float = {
                 abs = "float.abs (-1.5)  # => 1.5";
                 asInt = "float.asInt 2.9  # => 2";
@@ -361,6 +368,9 @@ apply examples {
     absDiff =
         doc "int" "absDiff : int -> int -> int"
             "Return the absolute difference between the receiver and another integer.";
+    add =
+        doc "poly" "add : number -> number -> number"
+            "Add another number to the receiver.";
     all =
         doc "iter" "all : (a -> bool) -> [a] -> bool"
             "Return whether every element satisfies the predicate.";
@@ -498,6 +508,9 @@ apply examples {
     difference =
         doc "iter" "difference : [a] -> [a] -> [a]"
             "Return unique receiver elements absent from the other list.";
+    div =
+        doc "poly" "div : number -> number -> number"
+            "Divide the receiver by the supplied divisor.";
     divEuclid =
         doc "int" "divEuclid : int -> int -> int"
             "Compute the integer quotient corresponding to Euclidean division.";
@@ -589,12 +602,18 @@ apply examples {
     gcd =
         doc "int" "gcd : int -> int -> int"
             "Compute the nonnegative greatest common divisor using Euclid's algorithm.";
+    ge =
+        doc "cmp" "ge : a -> a -> bool"
+            "Test whether the receiver is greater than or equal to another value.";
     get =
         doc "poly" "get : int -> [a] -> Option a; int -> string -> Option char; key -> attrs -> Option a"
             "Look up a list index, string byte, or map key, returning None when absent.";
     groupBy =
         doc "attrs" "groupBy : (a -> key) -> [a] -> attrs"
             "Group elements into lists by a computed converted key.";
+    gt =
+        doc "cmp" "gt : a -> a -> bool"
+            "Test whether the receiver is greater than another value.";
     ilog =
         doc "int" "ilog : int -> int -> int"
             "Compute the floor logarithm of a positive receiver in the supplied base.";
@@ -731,12 +750,18 @@ apply examples {
     lcm =
         doc "int" "lcm : int -> int -> int"
             "Return the nonnegative least common multiple, or zero if either input is zero.";
+    le =
+        doc "cmp" "le : a -> a -> bool"
+            "Test whether the receiver is less than or equal to another value.";
     len =
         doc "poly" "len : [a] -> int; string -> int; attrs -> int"
             "Return list length, string byte length, or attrset entry count.";
     lines =
         doc "str" "lines : string -> [string]"
             "Split lines, remove carriage returns, and drop the final empty field after a trailing newline.";
+    lt =
+        doc "cmp" "lt : a -> a -> bool"
+            "Test whether the receiver is less than another value.";
     map =
         doc "poly"
             "map : (a -> b) -> [a] -> [b]; (a -> b) -> Option a -> Option b; (a -> b) -> Result a e -> Result b e"
@@ -784,9 +809,18 @@ apply examples {
     minByKey =
         doc "iter" "minByKey : (a -> key) -> [a] -> Option a"
             "Return the element with the smallest computed key, or None for an empty list.";
+    mul =
+        doc "poly" "mul : number -> number -> number"
+            "Multiply the receiver by another number.";
+    ne =
+        doc "iter" "ne : a -> a -> bool"
+            "Compare the receiver and another value for inequality.";
     neg =
         doc "poly" "neg : number -> number"
             "Negate an integer or float, applying unary minus.";
+    not =
+        doc "core" "not : bool -> bool"
+            "Return the logical negation of a boolean.";
     nth =
         doc "poly" "nth : int -> [a] -> Option a; int -> string -> Option char"
             "Safely look up a list element or string byte; this is the list/string-only form of get.";
@@ -1003,6 +1037,9 @@ apply examples {
     stripSuffix =
         doc "str" "stripSuffix : string -> string -> Option string"
             "Remove a literal suffix and return Some remainder, or None when absent.";
+    sub =
+        doc "poly" "sub : number -> number -> number"
+            "Subtract another number from the receiver.";
     sublist =
         doc "iter" "sublist : int -> int -> [a] -> [a]"
             "Take up to the requested count from a clamped start position.";
@@ -1152,11 +1189,6 @@ apply examples {
             minByKey =
                 doc "cmp" "minByKey : (a -> key) -> a -> a -> a"
                     "Return the argument with the smaller computed key, preferring the first on ties.";
-        };
-        int = {
-            div =
-                doc "int" "div : int -> int -> int"
-                    "Divide the receiver by the supplied divisor using Nix integer division.";
         };
         float = {
             abs = doc "float" "abs : float -> float" "Return the absolute value of a float.";

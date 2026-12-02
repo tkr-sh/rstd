@@ -1306,6 +1306,52 @@
             5
         ]
     ];
+    arithmetic = [
+        [
+            (5 |> add 3)
+            (5 |> sub 3)
+            (5 |> mul 3)
+            (7 |> div 2)
+        ]
+        [
+            8
+            2
+            15
+            3
+        ]
+    ];
+    arithmeticFloat = [
+        (7.5 |> div 2.5)
+        3.0
+    ];
+    comparisonOps = [
+        [
+            (1 |> lt 2)
+            (2 |> le 2)
+            (3 |> gt 2)
+            (2 |> ge 2)
+            (1 |> ne 2)
+            (1 |> eq 1)
+        ]
+        [
+            true
+            true
+            true
+            true
+            true
+            true
+        ]
+    ];
+    logicalNot = [
+        [
+            (true |> not)
+            (false |> not)
+        ]
+        [
+            false
+            true
+        ]
+    ];
     absDiff = [
         (3 |> absDiff 10)
         7
