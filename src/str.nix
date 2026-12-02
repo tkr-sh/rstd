@@ -214,6 +214,19 @@ in
         slice =
             a: b: s:
             sub a (b - a) s;
+        take =
+            n: s:
+            let
+                c = if n < 0 then 0 else n;
+            in
+            sub 0 c s;
+        skip =
+            n: s:
+            let
+                l = len s;
+                i = if n < 0 then 0 else if n > l then l else n;
+            in
+            sub i (l - i) s;
         contains = pat: s: (find pat s).isSome;
 
         lines =

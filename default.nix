@@ -86,6 +86,18 @@ let
                 list = V.slice a b;
                 string = S.slice a b;
             };
+        take =
+            n:
+            dispatch "take" {
+                list = V.take n;
+                string = S.take n;
+            };
+        skip =
+            n:
+            dispatch "skip" {
+                list = V.skip n;
+                string = S.skip n;
+            };
 
         iter = dispatch "iter" {
             list = x: x;
@@ -207,8 +219,11 @@ let
             };
         position =
             p:
+            let
+                pred = if B.isFunction p then p else x: x == p;
+            in
             dispatch "position" {
-                list = V.position p;
+                list = V.position pred;
                 string = S.find p;
             };
         split =

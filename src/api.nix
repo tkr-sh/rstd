@@ -829,8 +829,9 @@ apply examples {
         doc "core" "pipe : a -> [function] -> b"
             "Apply a list of functions from left to right without using the pipe operator.";
     position =
-        doc "poly" "position : (a -> bool) -> [a] -> Option int; pattern -> string -> Option int"
-            "Return the first matching list index or string byte offset.";
+        doc "poly"
+            "position : a -> [a] -> Option int; (a -> bool) -> [a] -> Option int; pattern -> string -> Option int"
+            "Return the first list index matching a raw value or predicate, or the string byte offset of a pattern.";
     pow =
         doc "int" "pow : int -> number -> number"
             "Raise the receiver to a nonnegative exponent by exponentiation by squaring.";
@@ -928,7 +929,9 @@ apply examples {
         doc "int" "shr : int -> int -> int"
             "Shift the receiver right by Euclidean division by 2 raised to the supplied count.";
     signum = doc "int" "signum : int -> int" "Return 1, -1, or 0 according to the receiver's sign.";
-    skip = doc "iter" "skip : int -> [a] -> [a]" "Drop up to the first n elements.";
+    skip =
+        doc "poly" "skip : int -> [a] -> [a]; int -> string -> string"
+            "Drop up to the first n elements or bytes.";
     skipWhile =
         doc "iter" "skipWhile : (a -> bool) -> [a] -> [a]"
             "Drop the longest predicate-satisfying prefix and return the remainder.";
@@ -1013,7 +1016,9 @@ apply examples {
     symmetricDifference =
         doc "iter" "symmetricDifference : [a] -> [a] -> [a]"
             "Return elements occurring in exactly one of the two lists.";
-    take = doc "iter" "take : int -> [a] -> [a]" "Return at most the first n elements.";
+    take =
+        doc "poly" "take : int -> [a] -> [a]; int -> string -> string"
+            "Return at most the first n elements or bytes.";
     takeWhile =
         doc "iter" "takeWhile : (a -> bool) -> [a] -> [a]"
             "Return the longest prefix whose elements all satisfy the predicate.";

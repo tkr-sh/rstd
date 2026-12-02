@@ -276,6 +276,22 @@
         ("hello" |> slice 1 3)
         "el"
     ];
+    strTake = [
+        ("hello" |> take 2)
+        "he"
+    ];
+    strTakeBig = [
+        ("hello" |> take 30)
+        "hello"
+    ];
+    strSkip = [
+        ("hello" |> skip 2)
+        "llo"
+    ];
+    strSkipBig = [
+        ("hello" |> skip 30)
+        ""
+    ];
     lenStr = [
         ("héllo" |> len)
         6
@@ -686,6 +702,36 @@
             |> position (x: x == 9)
         )
         None
+    ];
+    positionValue = [
+        (
+            [
+                5
+                6
+                7
+            ]
+            |> position 6
+        )
+        (Some 1)
+    ];
+    positionValueNone = [
+        (
+            [
+                5
+                6
+                7
+            ]
+            |> position 9
+        )
+        None
+    ];
+    positionStr = [
+        ("abcabc" |> position "bc")
+        (Some 1)
+    ];
+    positionStrPredicate = [
+        ("abc" |> position (c: c == "b"))
+        (Some 1)
     ];
     findList = [
         (
