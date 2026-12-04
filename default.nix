@@ -12,6 +12,7 @@ let
         core = import ./src/core.nix self;
         option = import ./src/option.nix self;
         result = import ./src/result.nix self;
+        controlFlow = import ./src/controlflow.nix self;
         cmp = import ./src/cmp.nix self;
         num = import ./src/num.nix self;
         iter = import ./src/iter.nix self;
@@ -314,6 +315,7 @@ let
             "from"
         ]
         // B.removeAttrs S [ "new" ]
+        // self.controlFlow
         // B.removeAttrs self.char [
             "toUppercase"
             "toLowercase"
@@ -401,6 +403,7 @@ let
             # namespaces, for the `Type::function` style and for disambiguation
             Option = O;
             Result = R;
+            ControlFlow = self.controlFlow;
             # `iter` is both the module (iter.filterMap f) and the method (xs |> iter)
             iter = V // {
                 __functor = _: poly.iter;

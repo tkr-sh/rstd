@@ -85,6 +85,72 @@
         true
     ];
 
+    # --- ControlFlow ---
+    controlFlowVariants = [
+        [
+            (Continue 1 |> isContinue)
+            (Break 2 |> isBreak)
+            (Continue 1 |> isBreak)
+        ]
+        [
+            true
+            true
+            false
+        ]
+    ];
+    controlFlowValues = [
+        [
+            (Continue 3 |> breakValue)
+            (Break 4 |> breakValue)
+            (Continue 3 |> continueValue)
+            (Break 4 |> continueValue)
+        ]
+        [
+            None
+            (Some 4)
+            (Some 3)
+            None
+        ]
+    ];
+    controlFlowResults = [
+        [
+            (Continue 3 |> breakOk)
+            (Break 4 |> breakOk)
+            (Continue 3 |> continueOk)
+            (Break 4 |> continueOk)
+        ]
+        [
+            (Err 3)
+            (Ok 4)
+            (Ok 3)
+            (Err 4)
+        ]
+    ];
+    controlFlowMap = [
+        [
+            (Break 2 |> mapBreak (x: x * 10))
+            (Continue 3 |> mapBreak (x: x * 10))
+            (Continue 3 |> mapContinue (x: x * 10))
+            (Break 2 |> mapContinue (x: x * 10))
+        ]
+        [
+            (Break 20)
+            (Continue 3)
+            (Continue 30)
+            (Break 2)
+        ]
+    ];
+    controlFlowIntoValue = [
+        [
+            (Break 7 |> intoValue)
+            (Continue 8 |> intoValue)
+        ]
+        [
+            7
+            8
+        ]
+    ];
+
     # --- parseInt / parseFloat ---
     parseNeg = [
         ("-042" |> parseInt |> unwrap)
@@ -397,6 +463,66 @@
             |> fold 10 (acc: x: acc + x)
         )
         16
+    ];
+    tryFoldBreak = [
+        (
+            [
+                1
+                2
+                3
+                4
+            ]
+            |> tryFold 0 (acc: x: if x == 3 then Break acc else Continue (acc + x))
+        )
+        (Break 3)
+    ];
+    tryFoldContinue = [
+        (
+            [
+                1
+                2
+                3
+            ]
+            |> tryFold 0 (acc: x: Continue (acc + x))
+        )
+        (Continue 6)
+    ];
+    tryFoldEmpty = [
+        ([ ] |> tryFold 0 (acc: x: Continue (acc + x)))
+        (Continue 0)
+    ];
+    tryFoldOption = [
+        (
+            [
+                1
+                2
+                3
+            ]
+            |> tryFold 0 (acc: x: if x == 2 then None else Some (acc + x))
+        )
+        None
+    ];
+    tryFoldResult = [
+        (
+            [
+                1
+                2
+                3
+            ]
+            |> tryFold 0 (acc: x: if x == 2 then Err "boom" else Ok (acc + x))
+        )
+        (Err "boom")
+    ];
+    tryFoldResultOk = [
+        (
+            [
+                1
+                2
+                3
+            ]
+            |> tryFold 0 (acc: x: Ok (acc + x))
+        )
+        (Ok 6)
     ];
     reduce = [
         (

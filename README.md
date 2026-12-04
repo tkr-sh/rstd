@@ -46,6 +46,7 @@ Every function lives in a module, and the prelude flattens them all:
 | `iter` (lists, slices, iterators) | `iter.filterMap f` | `filterMap f` |
 | `attrs` (HashMap API on attrsets) | `attrs.containsKey "k"` | `containsKey "k"` |
 | `Option` / `Result` | `Option.unwrapOr 0` | `unwrapOr 0` |
+| `ControlFlow` | `ControlFlow.continueValue cf` | `continueValue cf` |
 | `char` | `char.toDigit 10` | `toDigit 10` |
 | `int` / `float` | `int.remEuclid 7` | `remEuclid 7` |
 | `re` (regex) | `re.capturesIter "..."` | `capturesIter "..."` |
@@ -137,7 +138,8 @@ There's no HashSet type either. These functions treat lists as sets; each runs i
 ## What's in it
 
 - **Option / Result**: `Some`, `None`, `Ok`, `Err`, `isSome(And)`, `unwrap`, `expect`, `unwrapOr(Else)`, `map`, `mapOr`, `mapErr`, `andThen`, `or_`, `orElse` (`or` is reserved in Nix), `ok`, `err`, `okOr`, `filter`, `zip`, `xor`, `flatten`, `match { Some = v: …; None = …; }`, `catchUnwind`.
-- **Iterator / slice / Vec** (on lists): `map filter filterMap flatMap flatten enumerate zip unzip chain take skip takeWhile skipWhile mapWhile stepBy scan successors fold reduce sum product count min max minBy(Key) maxBy(Key) position rposition find findMap any all partition windows chunks chunksExact chunkBy split splitAt splitFirst splitLast first firstOpt last lastOpt get contains startsWith endsWith join concat repeat rev sort sortBy sortByKey dedup dedupByKey binarySearch isSorted rotateLeft rotateRight swap push insert remove extend retain truncate`, plus `set i x` for `v[i] = x`. There are also itertools-style `combinations`, `permutations`, `cartesianProduct` and `tupleWindows`.
+- **ControlFlow**: `Break`, `Continue`, `isBreak`, `isContinue`, `breakValue`, `continueValue`, `breakOk`, `continueOk`, `mapBreak`, `mapContinue`, `intoValue`.
+- **Iterator / slice / Vec** (on lists): `map filter filterMap flatMap flatten enumerate zip unzip chain take skip takeWhile skipWhile mapWhile stepBy scan successors fold tryFold reduce sum product count min max minBy(Key) maxBy(Key) position rposition find findMap any all partition windows chunks chunksExact chunkBy split splitAt splitFirst splitLast first firstOpt last lastOpt get contains startsWith endsWith join concat repeat rev sort sortBy sortByKey dedup dedupByKey binarySearch isSorted rotateLeft rotateRight swap push insert remove extend retain truncate`, plus `set i x` for `v[i] = x`. There are also itertools-style `combinations`, `permutations`, `cartesianProduct` and `tupleWindows`.
 - **str**: `lines split splitWhitespace splitOnce rsplitOnce splitn splitTerminator trim trimStart trimEnd trimMatches stripPrefix stripSuffix find rfind contains startsWith endsWith take skip replace replacen chars charIndices bytes matches matchIndices toUppercase toLowercase repeat len parseInt parseFloat parseBool`. Patterns are literal strings or char predicates (`split isAsciiDigit`), like Rust.
 - **char** (1-character strings): `isAsciiDigit isAlphabetic isAlphanumeric isWhitespace isUppercase isLowercase isAsciiPunctuation toDigit fromDigit asU32 fromU32`.
 - **int / float**: `abs neg add sub mul div pow rem remEuclid divEuclid absDiff signum isqrt ilog ilog2 ilog10 gcd lcm checkedDiv clamp bitand bitor bitxor shl shr countOnes trailingZeros fromBool fromStrRadix`, plus `int.MAX`, `int.MIN`, `float.sqrt`, `float.floor`, `float.round`.
@@ -154,5 +156,5 @@ There's no HashSet type either. These functions treat lists as sets; each runs i
 ## Tests
 
 ```sh
-nix-instantiate --eval --strict tests      # "all 171 tests passed"
+nix-instantiate --eval --strict tests      # "all 203 tests passed"
 ```

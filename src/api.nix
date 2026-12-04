@@ -30,6 +30,9 @@ let
         bitand = "12 |> bitand 10  # => 8";
         bitor = "12 |> bitor 10  # => 14";
         bitxor = "12 |> bitxor 10  # => 6";
+        Break = "Break 1  # => { _type = \"ControlFlow\"; isBreak = true; value = 1; }";
+        breakOk = "Break 1 |> breakOk  # => Ok 1";
+        breakValue = "Break 1 |> breakValue  # => Some 1";
         bytes = "\"AB\" |> bytes  # => [ 65 66 ]";
         captures = ''"([a-z]+)([0-9]+)" |> re.captures "abc12"  # => Some [ "abc12" "abc" "12" ]'';
         capturesIter = ''"([0-9]+)" |> re.capturesIter "a1b22"  # => [ [ "1" "1" ] [ "22" "22" ] ]'';
@@ -56,6 +59,9 @@ let
         concat = "[ [ 1 2 ] [ 3 ] ] |> concat  # => [ 1 2 3 ]";
         contains = "[ 1 2 3 ] |> contains 2  # => true";
         containsKey = "{ a = 1; } |> containsKey \"a\"  # => true";
+        Continue = "Continue 1  # => { _type = \"ControlFlow\"; isBreak = false; value = 1; }";
+        continueOk = "Continue 1 |> continueOk  # => Ok 1";
+        continueValue = "Continue 1 |> continueValue  # => Some 1";
         copied = "42 |> copied  # => 42";
         count = "[ 1 2 3 ] |> count  # => 3";
         countOnes = "255 |> countOnes  # => 8";
@@ -114,6 +120,7 @@ let
         intersection = "[ 1 2 3 ] |> intersection [ 2 3 4 ]  # => [ 2 3 ]";
         into = "42 |> into  # => 42";
         intoIter = "Some 1 |> intoIter  # => [ 1 ]";
+        intoValue = "Break 7 |> intoValue  # => 7";
         isAlphabetic = ''"a" |> isAlphabetic  # => true'';
         isAlphanumeric = ''"7" |> isAlphanumeric  # => true'';
         isAscii = ''"A" |> isAscii  # => true'';
@@ -125,6 +132,8 @@ let
         isAsciiPunctuation = ''"!" |> isAsciiPunctuation  # => true'';
         isAsciiUppercase = ''"A" |> isAsciiUppercase  # => true'';
         isAsciiWhitespace = ''" " |> isAsciiWhitespace  # => true'';
+        isBreak = "Break 1 |> isBreak  # => true";
+        isContinue = "Continue 1 |> isContinue  # => true";
         isDigit = "isDigit 16 \"f\"  # => true";
         isDisjoint = "[ 1 2 ] |> isDisjoint [ 3 4 ]  # => true";
         isEmpty = "[ ] |> isEmpty  # => true";
@@ -165,6 +174,8 @@ let
         lines = ''"a\nb\n" |> lines  # => [ "a" "b" ]'';
         lt = "1 |> lt 2  # => true";
         map = "[ 1 2 ] |> map (x: x * 2)  # => [ 2 4 ]";
+        mapBreak = "Break 1 |> mapBreak (x: x + 1)  # => Break 2";
+        mapContinue = "Continue 1 |> mapContinue (x: x + 1)  # => Continue 2";
         mapErr = "Err \"bad\" |> mapErr (e: e + \"!\")  # => Err \"bad!\"";
         mapOr = "Some 2 |> mapOr 0 (x: x * 10)  # => 20";
         mapOrElse = "Some 2 |> mapOrElse (_: 0) (x: x * 10)  # => 20";
@@ -285,6 +296,7 @@ let
         trimStart = ''"  ab  " |> trimStart  # => "ab  "'';
         trimStartMatches = ''"xyx" |> trimStartMatches "x"  # => "yx"'';
         truncate = "[ 1 2 3 ] |> truncate 2  # => [ 1 2 ]";
+        tryFold = "[ 1 2 3 ] |> tryFold 0 (acc: x: Continue (acc + x))  # => Continue 6";
         tupleWindows = "[ 1 2 3 ] |> tupleWindows  # => [ [ 1 2 ] [ 2 3 ] ]";
         unimplemented = "unimplemented  # panics: not implemented";
         union = "[ 1 2 ] |> union [ 2 3 ]  # => [ 1 2 3 ]";
@@ -413,6 +425,15 @@ apply examples {
     bitand = doc "int" "bitand : int -> int -> int" "Compute bitwise AND with builtins.bitAnd.";
     bitor = doc "int" "bitor : int -> int -> int" "Compute bitwise OR with builtins.bitOr.";
     bitxor = doc "int" "bitxor : int -> int -> int" "Compute bitwise XOR with builtins.bitXor.";
+    Break =
+        doc "ControlFlow" "Break : b -> ControlFlow b c"
+            "Construct a short-circuiting ControlFlow value carrying the break value.";
+    breakOk =
+        doc "ControlFlow" "breakOk : ControlFlow b c -> Result b c"
+            "Convert Break to Ok and Continue to Err using each variant's value.";
+    breakValue =
+        doc "ControlFlow" "breakValue : ControlFlow b c -> Option b"
+            "Return Some of a Break value, or None for Continue.";
     bytes = doc "str" "bytes : string -> [int]" "Map each one-byte character through char.asU32.";
     captures =
         doc "regex" "captures : regex -> string -> Option captures"
@@ -487,6 +508,15 @@ apply examples {
     containsKey =
         doc "attrs" "containsKey : key -> attrs -> bool"
             "Test whether the converted key exists in an attrset.";
+    Continue =
+        doc "ControlFlow" "Continue : c -> ControlFlow b c"
+            "Construct a ControlFlow value that continues with the supplied value.";
+    continueOk =
+        doc "ControlFlow" "continueOk : ControlFlow b c -> Result c b"
+            "Convert Continue to Ok and Break to Err using each variant's value.";
+    continueValue =
+        doc "ControlFlow" "continueValue : ControlFlow b c -> Option c"
+            "Return Some of a Continue value, or None for Break.";
     copied =
         doc "core" "copied : a -> a"
             "Return the argument unchanged as an iterator-style identity helper.";
@@ -646,6 +676,9 @@ apply examples {
     intoIter =
         doc "poly" "intoIter : iterable a -> [a]"
             "Convert a supported iterable to an eager list; this is the function-valued alias of iter.";
+    intoValue =
+        doc "ControlFlow" "intoValue : ControlFlow a a -> a"
+            "Extract the shared value from either Break or Continue.";
     isAlphabetic = doc "char" "isAlphabetic : char -> bool" "Test for an ASCII letter.";
     isAlphanumeric = doc "char" "isAlphanumeric : char -> bool" "Test for an ASCII letter or digit.";
     isAscii =
@@ -673,6 +706,12 @@ apply examples {
     isAsciiWhitespace =
         doc "char" "isAsciiWhitespace : char -> bool"
             "Test for POSIX whitespace; this is an alias of isWhitespace.";
+    isBreak =
+        doc "ControlFlow" "isBreak : ControlFlow b c -> bool"
+            "Test whether a ControlFlow is the Break variant.";
+    isContinue =
+        doc "ControlFlow" "isContinue : ControlFlow b c -> bool"
+            "Test whether a ControlFlow is the Continue variant.";
     isDigit =
         doc "char" "isDigit : int -> char -> bool"
             "Test whether toDigit accepts the character in the supplied radix.";
@@ -766,6 +805,12 @@ apply examples {
         doc "poly"
             "map : (a -> b) -> [a] -> [b]; (a -> b) -> Option a -> Option b; (a -> b) -> Result a e -> Result b e"
             "Map list elements or a present Some/Ok value while preserving the wrapper.";
+    mapBreak =
+        doc "ControlFlow" "mapBreak : (b -> d) -> ControlFlow b c -> ControlFlow d c"
+            "Apply a function to a Break value and leave Continue unchanged.";
+    mapContinue =
+        doc "ControlFlow" "mapContinue : (c -> d) -> ControlFlow b c -> ControlFlow b d"
+            "Apply a function to a Continue value and leave Break unchanged.";
     mapErr =
         doc "result" "mapErr : (e -> f) -> Result a e -> Result a f"
             "Transform only an Err error, leaving Ok unchanged.";
@@ -1108,6 +1153,9 @@ apply examples {
     truncate =
         doc "iter" "truncate : int -> [a] -> [a]"
             "Return at most the first n elements; this is an alias of take.";
+    tryFold =
+        doc "iter" "tryFold : b -> (b -> a -> Try) -> [a] -> Try"
+            "Fold with a callback returning Option, Result, or ControlFlow, stopping early on None/Err/Break; an empty list returns Continue init.";
     tupleWindows = doc "iter" "tupleWindows : [a] -> [[a a]]" "Return overlapping two-element windows.";
     unimplemented = doc "core" "unimplemented : a" "Panic with \"not implemented\" when evaluated.";
     union =

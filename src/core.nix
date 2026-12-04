@@ -25,6 +25,8 @@ let
             (if x.isSome then "Some ${show x.value}" else "None")
         else if k == "Result" then
             (if x.isOk then "Ok ${show x.value}" else "Err ${show x.error}")
+        else if k == "ControlFlow" then
+            (if x.isBreak then "Break ${show x.value}" else "Continue ${show x.value}")
         else if k == "string" then
             B.toJSON x
         else if k == "list" then

@@ -475,6 +475,70 @@ rec {
     fold =
         init: f: xs:
         B.foldl' f init xs;
+    # Like fold, but the callback returns Option, Result, or ControlFlow and the
+    # fold stops on None/Err/Break. An empty list returns Continue init.
+    tryFold =
+        init: f: xs:
+        let
+            l = len xs;
+            wrapOf =
+                r:
+                let
+                    k = kind r;
+                in
+                if k == "ControlFlow" then
+                    self.controlFlow.Continue
+                else if k == "Option" then
+                    Some
+                else if k == "Result" then
+                    Ok
+                else
+                    panic "tryFold: callback must return an Option, Result, or ControlFlow";
+            isDone =
+                r:
+                let
+                    k = kind r;
+                in
+                (k == "ControlFlow" && r.isBreak)
+                || (k == "Option" && !r.isSome)
+                || (k == "Result" && !r.isOk);
+            advance =
+                s:
+                let
+                    r = f s.acc (at xs s.key);
+                in
+                if isDone r then
+                    [
+                        {
+                            key = s.key + 1;
+                            acc = s.acc;
+                            done = r;
+                            wrap = wrapOf r;
+                        }
+                    ]
+                else
+                    [
+                        {
+                            key = s.key + 1;
+                            acc = r.value;
+                            done = null;
+                            wrap = wrapOf r;
+                        }
+                    ];
+            states = B.genericClosure {
+                startSet = [
+                    {
+                        key = 0;
+                        acc = init;
+                        done = null;
+                        wrap = self.controlFlow.Continue;
+                    }
+                ];
+                operator = s: if s.key < l && s.done == null then advance s else [ ];
+            };
+            last = at states (len states - 1);
+        in
+        if last.done != null then last.done else last.wrap last.acc;
     sum = B.foldl' B.add 0;
     product = B.foldl' B.mul 1;
     count = len;
