@@ -277,6 +277,7 @@ let
         symmetricDifference = "[ 1 2 ] |> symmetricDifference [ 2 3 ]  # => [ 1 3 ]";
         take = "[ 1 2 3 ] |> take 2  # => [ 1 2 ]";
         takeWhile = "[ 1 2 3 1 ] |> takeWhile (x: x < 3)  # => [ 1 2 ]";
+        times = "3 |> times (i: i * i)  # => [ 0 1 4 ]";
         thenWith = "Equal |> thenWith (_: Greater)  # => Greater";
         then_ = "Equal |> then_ Less  # => Less";
         toAsciiLowercase = ''"AbC" |> toAsciiLowercase  # => "abc"'';
@@ -1104,6 +1105,9 @@ apply examples {
     takeWhile =
         doc "iter" "takeWhile : (a -> bool) -> [a] -> [a]"
             "Return the longest prefix whose elements all satisfy the predicate.";
+    times =
+        doc "iter" "times : (int -> a) -> int -> [a]"
+            "Call the function with each index from 0 through n-1 and collect the results, like Ruby's Integer#times.";
     thenWith =
         doc "cmp" "thenWith : (null -> Ordering) -> Ordering -> Ordering"
             "Lazily compute another Ordering when the receiver is Equal, otherwise preserve the receiver.";

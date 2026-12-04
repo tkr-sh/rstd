@@ -1400,6 +1400,24 @@
             "x"
         ]
     ];
+    times = [
+        (3 |> times (i: i * i))
+        [
+            0
+            1
+            4
+        ]
+    ];
+    timesNonPositive = [
+        [
+            ((-2) |> times (i: i))
+            (0 |> times (i: i))
+        ]
+        [
+            [ ]
+            [ ]
+        ]
+    ];
 
     # --- num ---
     rem = [

@@ -255,6 +255,8 @@ rec {
             B.genList (i: a + i * n) (maxInt 0 ((b - a + n - 1) / n));
     repeatN = x: n: B.genList (_: x) n;
     fromFn = n: f: B.genList f n;
+    # Ruby's Integer#times: call f with 0..n-1 and collect the results.
+    times = f: n: if n <= 0 then [ ] else B.genList f n;
     # iter::successors(first, f) where f returns Option; stops at None.
     successors =
         first: f:

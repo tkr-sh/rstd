@@ -425,5 +425,6 @@ in
 self
 // {
     inherit prelude run dispatch;
+    ControlFlow = self.controlFlow;
     lib = self;
 }
