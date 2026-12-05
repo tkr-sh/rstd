@@ -95,6 +95,22 @@ let
             in
             Ok (if neg then 0 - v else v);
 
+    toStrRadix =
+        radix: x:
+        if radix < 2 || radix > 36 then
+            self.core.panic "toStrRadix: radix must be in 2..=36"
+        else
+            let
+                neg = x < 0;
+                go =
+                    n:
+                    if n == 0 then
+                        ""
+                    else
+                        go (n / radix) + (self.char.fromDigit (remEuclid radix n) radix).value;
+            in
+            (if neg then "-" else "") + (if x == 0 then "0" else go (if neg then 0 - x else x));
+
     fsqrt =
         x:
         if x < 0 then
@@ -133,6 +149,7 @@ in
             isqrt
             ilog
             fromStrRadix
+            toStrRadix
             ;
         fromBool = b: if b then 1 else 0;
         lcm = a: b: if a == 0 || b == 0 then 0 else abs (a / (gcd a b) * b);

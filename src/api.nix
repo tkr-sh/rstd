@@ -286,6 +286,7 @@ let
         toList = "Some 1 |> toList  # => [ 1 ]";
         toLowercase = ''"AbC" |> toLowercase  # => "abc"'';
         toOwned = "42 |> toOwned  # => 42";
+        toStrRadix = ''255 |> toStrRadix 16  # => "ff"'';
         toUppercase = ''"AbC" |> toUppercase  # => "ABC"'';
         toVec = "42 |> toVec  # => 42";
         todo = "todo  # panics: not yet implemented";
@@ -1132,6 +1133,9 @@ apply examples {
     toOwned =
         doc "core" "toOwned : a -> a"
             "Return the argument unchanged as an ownership-style identity helper.";
+    toStrRadix =
+        doc "int" "toStrRadix : int -> int -> string"
+            "Format an integer in the given radix from 2 through 36, using lowercase digits and a leading minus sign for negatives.";
     toUppercase =
         doc "str" "toUppercase : string -> string"
             "Convert ASCII lowercase letters to uppercase and leave other bytes unchanged.";

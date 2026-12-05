@@ -176,13 +176,57 @@
         (".5" |> parseFloat |> unwrap)
         0.5
     ];
-    radix = [
+    radixBin = [
         ("1011" |> fromStrRadix 2 |> unwrap)
         11
+    ];
+    radixOct = [
+        ("377" |> fromStrRadix 8 |> unwrap)
+        255
     ];
     radixHex = [
         ("ff" |> fromStrRadix 16 |> unwrap)
         255
+    ];
+    toStrRadixBin = [
+        (45 |> toStrRadix 2)
+        "101101"
+    ];
+    toStrRadixOct = [
+        (255 |> toStrRadix 8)
+        "377"
+    ];
+    toStrRadixHex = [
+        (255 |> toStrRadix 16)
+        "ff"
+    ];
+    toStrRadixHexBig = [
+        (3735928559 |> toStrRadix 16)
+        "deadbeef"
+    ];
+    toStrRadixNegBin = [
+        ((-10) |> toStrRadix 2)
+        "-1010"
+    ];
+    toStrRadixNegOct = [
+        ((-8) |> toStrRadix 8)
+        "-10"
+    ];
+    toStrRadixNegHex = [
+        ((-255) |> toStrRadix 16)
+        "-ff"
+    ];
+    toStrRadixZero = [
+        (0 |> toStrRadix 2)
+        "0"
+    ];
+    toStrRadixBase36 = [
+        (35 |> toStrRadix 36)
+        "z"
+    ];
+    toStrRadixRoundTrip = [
+        ("deadbeef" |> fromStrRadix 16 |> map (toStrRadix 16) |> unwrap)
+        "deadbeef"
     ];
 
     # --- str ---
