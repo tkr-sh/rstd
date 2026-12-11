@@ -6,4 +6,6 @@
         ./sub
     ];
     value = x |> splitOnce "," |> unwrap |> fst;
+    imported = (import ./utils.nix).shout "hi";
+    importedNested = ((import ./utils.nix).nested { }).value4;
 }

@@ -76,7 +76,7 @@ nixosConfigurations.box = nixpkgs.lib.nixosSystem {
 };
 ```
 
-`configuration.nix`, and every file it `imports` at any depth (plain files, directories, attrset modules), can then use rstd names directly, with nothing to add to each file. It works the same for home-manager, nix-darwin or any other `evalModules`. Only files under the root you pass (`./.`) are affected: modules from nixpkgs or other flakes load as usual. Imports must be paths (`./foo.nix`); a string like `"${./foo.nix}"` loads without the prelude.
+`configuration.nix`, and every file it `imports` at any depth (plain files, directories, attrset modules), can then use rstd names directly, with nothing to add to each file. Helper files loaded with a plain `import ./utils` (inside a `let`, say) get the prelude too, as do their own imports. It works the same for home-manager, nix-darwin or any other `evalModules`. Only files under the root you pass (`./.`) are affected: modules from nixpkgs or other flakes load as usual. Imports must be paths (`./foo.nix`); a string like `"${./foo.nix}"` loads without the prelude.
 
 ## Structured API documentation
 

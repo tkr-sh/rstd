@@ -26,6 +26,8 @@ let
         "prelude two levels down" = c.value4 == "DEEP";
         "files outside root are untouched" = outside == [ ./modules/a.nix ];
         "inline modules get their imports wrapped" = (unwrapPath (B.head inline.imports)).value2 == 3;
+        "plain import gets the prelude" = aRes.imported == "HI";
+        "nested plain import gets the prelude" = aRes.importedNested == "DEEP";
     };
 in
 B.map (n: "preludeModules: ${n}") (B.filter (n: !checks.${n}) (B.attrNames checks))

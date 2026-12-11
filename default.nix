@@ -425,6 +425,7 @@ let
     # NixOS / home-manager / any evalModules: give the rstd prelude to every module
     # file under `root`, including everything they `imports`, recursively.
     #   modules = rstd.lib.preludeModules ./. [ ./configuration.nix ];
+    # A plain `import ./utils` from those files gets the prelude too.
     # Files outside `root` (nixpkgs, other flakes) are left untouched.
     preludeModules =
         root: modules:
@@ -448,10 +449,16 @@ let
                 __functor = _: args: fixAttrs (f args);
             };
 
+            # the prelude, plus an `import` that passes it on to files under `root`
+            rootPrelude = prelude // {
+                import = p: if B.isPath p && isUnderRoot p then runRoot p else B.import p;
+            };
+            runRoot = p: B.scopedImport rootPrelude p;
+
             loadPath = p: {
                 _file = toString p;
                 key = toString p;
-                imports = [ (wrap (run p)) ];
+                imports = [ (wrap (runRoot p)) ];
             };
 
             wrap =
