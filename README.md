@@ -63,6 +63,21 @@ There are two ways to get the prelude:
 
 Modules stay reachable from the prelude (`str.find`, `iter.len`, `attrs.get`…) for when you want to be explicit. `iter` works both as the module and as the method: `iter.filterMap f xs` and `xs |> iter` are both valid.
 
+## In a flake, NixOS or home-manager
+
+For a flake, either load a file with `run` (`outputs = inputs: inputs.rstd.lib.run ./outputs.nix inputs;`) or write everything inline after `let inherit (rstd.lib.prelude) map __sub __mul; in with rstd.lib.prelude;`. Add `nixConfig.extra-experimental-features = [ "pipe-operators" ];` so people without pipes enabled can still evaluate it.
+
+For a NixOS configuration, `preludeModules` gives the prelude to every module file at once:
+
+```nix
+nixosConfigurations.box = nixpkgs.lib.nixosSystem {
+  system = "x86_64-linux";
+  modules = rstd.lib.preludeModules ./. [ ./configuration.nix ];
+};
+```
+
+`configuration.nix`, and every file it `imports` at any depth (plain files, directories, attrset modules), can then use rstd names directly, with nothing to add to each file. It works the same for home-manager, nix-darwin or any other `evalModules`. Only files under the root you pass (`./.`) are affected: modules from nixpkgs or other flakes load as usual. Imports must be paths (`./foo.nix`); a string like `"${./foo.nix}"` loads without the prelude.
+
 ## Structured API documentation
 
 `rstd.api` documents every public callable prelude entry with its module, curried signature, description, and example:

@@ -421,10 +421,53 @@ let
         };
 
     run = path: B.scopedImport prelude path;
+
+    # NixOS / home-manager / any evalModules: give the rstd prelude to every module
+    # file under `root`, including everything they `imports`, recursively.
+    #   modules = rstd.lib.preludeModules ./. [ ./configuration.nix ];
+    # Files outside `root` (nixpkgs, other flakes) are left untouched.
+    preludeModules =
+        root: modules:
+        let
+            rootStr = toString root;
+            isUnderRoot =
+                p:
+                let
+                    s = toString p;
+                in
+                s == rootStr || B.substring 0 (B.stringLength rootStr + 1) s == rootStr + "/";
+
+            isFn = m: B.isFunction m || (B.isAttrs m && m ? __functor);
+
+            # rewrite a module's own `imports`
+            fixAttrs = m: if B.isAttrs m && m ? imports then m // { imports = B.map wrap m.imports; } else m;
+
+            # keep the formals visible (the module system reads them to pass pkgs, config...)
+            wrapFn = f: {
+                __functionArgs = f.__functionArgs or (B.functionArgs (if B.isFunction f then f else f.__functor f));
+                __functor = _: args: fixAttrs (f args);
+            };
+
+            loadPath = p: {
+                _file = toString p;
+                key = toString p;
+                imports = [ (wrap (run p)) ];
+            };
+
+            wrap =
+                m:
+                if B.isPath m then
+                    (if isUnderRoot m then loadPath m else m)
+                else if isFn m then
+                    wrapFn m
+                else
+                    fixAttrs m;
+        in
+        B.map wrap modules;
 in
 self
 // {
-    inherit prelude run dispatch;
+    inherit prelude run dispatch preludeModules;
     ControlFlow = self.controlFlow;
     lib = self;
 }

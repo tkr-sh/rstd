@@ -26,7 +26,11 @@ let
         ((-parseInt) "42")) == 42;
     withSubFailures = if withSubUnwrap then [ ] else [ "with-prelude: __sub unwrap failed" ];
     failures =
-        builtins.concatMap check names ++ withMulFailures ++ withSubFailures ++ import ./api.nix rstd;
+        builtins.concatMap check names
+        ++ withMulFailures
+        ++ withSubFailures
+        ++ import ./api.nix rstd
+        ++ import ./modules.nix rstd;
 in
 if failures == [ ] then
     "all ${toString (builtins.length names)} tests passed"

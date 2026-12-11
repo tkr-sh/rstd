@@ -11,7 +11,15 @@ let
         let
             t = B.typeOf x;
         in
-        if t == "set" then (x._type or "set") else t;
+        if t == "set" then (ownTypes.${x._type or ""} or "set") else t;
+
+    # Only rstd's own tags change the kind. Other `_type`s (nixpkgs uses "pkgs",
+    # "option", "flake", ...) are still plain attrsets.
+    ownTypes = {
+        Option = "Option";
+        Result = "Result";
+        ControlFlow = "ControlFlow";
+    };
 
     panic = msg: throw "panicked: ${msg}";
 

@@ -1641,6 +1641,17 @@
         ({ a = 1; } |> get "a")
         (Some 1)
     ];
+    # nixpkgs tags attrsets with its own `_type`s ("pkgs", "option", ...): still maps
+    attrsForeignType = [
+        [
+            ({ _type = "pkgs"; jq = 1; } |> get "jq")
+            ({ _type = "option"; } |> len)
+        ]
+        [
+            (Some 1)
+            1
+        ]
+    ];
     attrsGetMissing = [
         ({ a = 1; } |> get "b")
         None
